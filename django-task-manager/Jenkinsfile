@@ -105,16 +105,18 @@ pipeline {
 
         stage('Upload to S3') {
             steps {
-                echo 'Uploading deployment package to S3...'
+                dir("${APP_DIR}") {
+                    echo 'Uploading deployment package to S3...'
 
-                sh '''
-                    set -eu
+                    sh '''
+                        set -eu
 
-                    aws s3 cp "$ZIP_FILE" \
-                        "s3://${S3_BUCKET}/${S3_KEY}" \
-                        --region "$AWS_REGION" \
-                        --no-cli-pager
-                '''
+                        aws s3 cp "$ZIP_FILE" \
+                            "s3://${S3_BUCKET}/${S3_KEY}" \
+                            --region "$AWS_REGION" \
+                            --no-cli-pager
+                    '''
+                }
             }
         }
 
