@@ -41,7 +41,11 @@ pipeline {
             steps {
                 // Upload ZIP to EB S3 bucket
                 echo 'Uploading deployment package to S3...'
-                aws s3 cp ${ZIP_FILE} ${S3_BUCKET}/${ZIP_FILE}
+                sh """
+                    aws s3 cp ${ZIP_FILE} ${S3_BUCKET}/${ZIP_FILE} \
+                     --region "${AWS_REGION}" \
+                --no-cli-pager
+                """
             }
         }
 
