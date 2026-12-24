@@ -40,49 +40,55 @@ pipeline {
 
         stage('Django Checks') {
             steps {
-                sh '''
-                    set -eu
+                dir("${APP_DIR}") {
+                    echo 'Running Django checks...'
+                    sh '''
+                        set -eu
 
-                    python3 -m venv .venv
+                        python3 -m venv .venv
 
-                    .venv/bin/python -m pip install --upgrade pip
-                    .venv/bin/pip install -r ${APP_DIR}/requirements.txt
+                        .venv/bin/python -m pip install --upgrade pip
+                        .venv/bin/pip install -r requirements.txt
 
-                    .venv/bin/python manage.py check
-                '''
+                        .venv/bin/python manage.py check
+                    '''
+                }
+                
             }
         }
 
         stage('Package') {
             steps {
-                echo 'Creating Django deployment ZIP...'
+                dir("${APP_DIR}") {
+                    echo 'Creating Django deployment ZIP...'
 
-                sh '''
-                    set -eu
+                    sh '''
+                        set -eu
 
-                    rm -f "$ZIP_FILE"
+                        rm -f "$ZIP_FILE"
 
-                    zip -r "$ZIP_FILE" . \
-                        -x ".git/*" \
-                        -x ".git/**" \
-                        -x ".venv/*" \
-                        -x ".venv/**" \
-                        -x "venv/*" \
-                        -x "venv/**" \
-                        -x "*/__pycache__/*" \
-                        -x "*.pyc" \
-                        -x ".env" \
-                        -x ".env.*" \
-                        -x "*.swp" \
-                        -x ".pytest_cache/*" \
-                        -x "node_modules/*" \
-                        -x "$ZIP_FILE"
+                        zip -r "$ZIP_FILE" . \
+                            -x ".git/*" \
+                            -x ".git/**" \
+                            -x ".venv/*" \
+                            -x ".venv/**" \
+                            -x "venv/*" \
+                            -x "venv/**" \
+                            -x "*/__pycache__/*" \
+                            -x "*.pyc" \
+                            -x ".env" \
+                            -x ".env.*" \
+                            -x "*.swp" \
+                            -x ".pytest_cache/*" \
+                            -x "node_modules/*" \
+                            -x "$ZIP_FILE"
 
-                    test -s "$ZIP_FILE"
+                        test -s "$ZIP_FILE"
 
-                    echo "Deployment package created:"
-                    ls -lh "$ZIP_FILE"
-                '''
+                        echo "Deployment package created:"
+                        ls -lh "$ZIP_FILE"
+                    '''
+                }
             }
         }
 
