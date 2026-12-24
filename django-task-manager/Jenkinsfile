@@ -6,87 +6,185 @@ pipeline {
         AWS_REGION = 'ap-south-2'
         EB_APPLICATION = 'django-task-manager'
         EB_ENVIRONMENT = 'django-task-manager-prod'
-        S3_BUCKET       = 'elasticbeanstalk-ap-south-2-812107987930'
-        // Creates a unique version like: v-42-a1b2c3d
-        VERSION_LABEL   = "v-${BUILD_NUMBER}"
-        ZIP_FILE        = "django-task-manager.zip"
+
+        S3_BUCKET = 'elasticbeanstalk-ap-south-2-812107987930'
+
+        VERSION_LABEL = "django-task-manager-${BUILD_NUMBER}"
+        ZIP_FILE = 'django-task-manager.zip'
+        S3_KEY = "releases/django-task-manager-${BUILD_NUMBER}/django-task-manager.zip"
+
+        AWS_PAGER = ''
     }
 
     stages {
+
         stage('Checkout') {
             steps {
-                // git branch: 'main',
-                //     url: 'YOUR_GITHUB_REPOSITORY_URL'
                 echo 'Downloading source code from GitHub...'
                 checkout scm
             }
         }
 
+        stage('Check Build Tools') {
+            steps {
+                sh '''
+                    set -eu
+
+                    aws --version
+                    python3 --version
+                    zip -v | head -n 2
+                '''
+            }
+        }
+
         stage('Django Checks') {
             steps {
-                sh 'python --version'
-                sh 'python manage.py check'
+                sh '''
+                    set -eu
+
+                    python3 -m venv .venv
+
+                    .venv/bin/python -m pip install --upgrade pip
+                    .venv/bin/pip install -r requirements.txt
+
+                    .venv/bin/python manage.py check
+                '''
             }
         }
 
         stage('Package') {
             steps {
-                // Create deployment ZIP
-                echo 'Creating deployment package...'
-                zip zipfile: '${ZIP_FILE}', archive: false, dir: '.', glob: '**/*'
+                echo 'Creating Django deployment ZIP...'
+
+                sh '''
+                    set -eu
+
+                    rm -f "$ZIP_FILE"
+
+                    zip -r "$ZIP_FILE" . \
+                        -x ".git/*" \
+                        -x ".git/**" \
+                        -x ".venv/*" \
+                        -x ".venv/**" \
+                        -x "venv/*" \
+                        -x "venv/**" \
+                        -x "*/__pycache__/*" \
+                        -x "*.pyc" \
+                        -x ".env" \
+                        -x ".env.*" \
+                        -x "*.swp" \
+                        -x ".pytest_cache/*" \
+                        -x "node_modules/*" \
+                        -x "$ZIP_FILE"
+
+                    test -s "$ZIP_FILE"
+
+                    echo "Deployment package created:"
+                    ls -lh "$ZIP_FILE"
+                '''
+            }
+        }
+
+        stage('AWS Authentication') {
+            steps {
+                sh '''
+                    set -eu
+
+                    aws sts get-caller-identity \
+                        --no-cli-pager
+                '''
             }
         }
 
         stage('Upload to S3') {
             steps {
-                // Upload ZIP to EB S3 bucket
                 echo 'Uploading deployment package to S3...'
-                sh """
-                    aws s3 cp ${ZIP_FILE} ${S3_BUCKET}/${ZIP_FILE} \
-                     --region "${AWS_REGION}" \
-                --no-cli-pager
-                """
+
+                sh '''
+                    set -eu
+
+                    aws s3 cp "$ZIP_FILE" \
+                        "s3://${S3_BUCKET}/${S3_KEY}" \
+                        --region "$AWS_REGION" \
+                        --no-cli-pager
+                '''
             }
         }
 
         stage('Create EB Version') {
             steps {
-                // Create application version
-                echo 'Creating new application version in Elastic Beanstalk...'
-                sh """
+                echo 'Creating Elastic Beanstalk application version...'
+
+                sh '''
+                    set -eu
+
                     aws elasticbeanstalk create-application-version \
-                        --application-name ${EB_APPLICATION} \
-                        --version-label ${VERSION_LABEL} \
-                        --source-bundle S3Bucket=${S3_BUCKET},S3Key=${ZIP_FILE} \
-                        --region ${AWS_REGION}
-                """
+                        --application-name "$EB_APPLICATION" \
+                        --version-label "$VERSION_LABEL" \
+                        --source-bundle "S3Bucket=${S3_BUCKET},S3Key=${S3_KEY}" \
+                        --region "$AWS_REGION" \
+                        --no-cli-pager
+                '''
             }
         }
 
         stage('Deploy to EB') {
             steps {
-                // Update EB environment
-                echo 'Deploying new version to Elastic Beanstalk...'
-                sh """
+                echo 'Deploying application to Elastic Beanstalk...'
+
+                sh '''
+                    set -eu
+
                     aws elasticbeanstalk update-environment \
-                        --environment-name ${EB_ENVIRONMENT} \
-                        --version-label ${VERSION_LABEL} \
-                        --region ${AWS_REGION}
-                """
+                        --application-name "$EB_APPLICATION" \
+                        --environment-name "$EB_ENVIRONMENT" \
+                        --version-label "$VERSION_LABEL" \
+                        --region "$AWS_REGION" \
+                        --no-cli-pager
+                '''
             }
         }
 
-        stage('Verify') {
+        stage('Wait for Deployment') {
             steps {
-                // Verify deployment health
-                echo 'Verifying deployment health...'
-                sh """
-                    aws elasticbeanstalk describe-environments \
-                        --environment-names ${EB_ENVIRONMENT} \
-                        --region ${AWS_REGION} \
-                        --query 'Environments[0].Health'
-                """
+                echo 'Waiting for Elastic Beanstalk deployment...'
+
+                sh '''
+                    set -eu
+
+                    aws elasticbeanstalk wait environment-updated \
+                        --environment-names "$EB_ENVIRONMENT" \
+                        --region "$AWS_REGION" \
+                        --no-cli-pager
+                '''
             }
+        }
+
+        stage('Verify Deployment') {
+            steps {
+                echo 'Checking Elastic Beanstalk environment...'
+
+                sh '''
+                    set -eu
+
+                    aws elasticbeanstalk describe-environments \
+                        --environment-names "$EB_ENVIRONMENT" \
+                        --region "$AWS_REGION" \
+                        --query "Environments[0].{Status:Status,Health:Health,Version:VersionLabel,URL:CNAME}" \
+                        --output table \
+                        --no-cli-pager
+                '''
+            }
+        }
+    }
+
+    post {
+        success {
+            echo 'Django application deployed successfully to Elastic Beanstalk!'
+        }
+
+        failure {
+            echo 'Deployment failed. Check the Jenkins console output.'
         }
     }
 }
