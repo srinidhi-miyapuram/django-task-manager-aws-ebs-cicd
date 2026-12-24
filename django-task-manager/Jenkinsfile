@@ -14,6 +14,7 @@ pipeline {
         S3_KEY = "releases/django-task-manager-${BUILD_NUMBER}/django-task-manager.zip"
 
         AWS_PAGER = ''
+        APP_DIR = "django-task-manager"
     }
 
     stages {
@@ -45,7 +46,7 @@ pipeline {
                     python3 -m venv .venv
 
                     .venv/bin/python -m pip install --upgrade pip
-                    .venv/bin/pip install -r requirements.txt
+                    .venv/bin/pip install -r ${APP_DIR}/requirements.txt
 
                     .venv/bin/python manage.py check
                 '''
