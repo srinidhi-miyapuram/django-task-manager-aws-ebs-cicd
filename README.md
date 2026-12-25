@@ -1,346 +1,97 @@
-# aws-elastic-beanstalk-django-deployment
-Deploying a Python Django web application on AWS Elastic Beanstalk with PostgreSQL, environment configuration, application health monitoring and AWS-managed infrastructure.
+# django-task-manager-aws-cicd
+Django Task Manager deployed on AWS using Jenkins CI/CD, GitHub Webhooks, EC2, Elastic Beanstalk, RDS PostgreSQL, S3, Docker, and automated deployment scripts.
 
-# AWS Elastic Beanstalk Django Deployment
+# Django Task Manager – AWS Cloud Deployment & CI/CD
 
-A hands-on AWS deployment project demonstrating how to deploy a Python Django web application using Amazon Elastic Beanstalk.
+A Django-based task management application deployed on AWS, with automated CI/CD using Jenkins and GitHub.
 
-The project focuses on deploying and configuring a Django application using AWS-managed infrastructure, environment variables, PostgreSQL database connectivity, application health monitoring and production deployment practices.
+## Project Overview
 
-## 🚀 Project Overview
+This project demonstrates the deployment and automation of a Python Django application using AWS infrastructure and DevOps tools.
 
-This project demonstrates the deployment of a Django web application on AWS Elastic Beanstalk.
+The application is deployed on Amazon EC2, with an additional Elastic Beanstalk deployment workflow being developed to explore managed application deployment.
 
-Unlike the EC2 deployment approach where the web server and application process are configured manually, Elastic Beanstalk manages much of the underlying application infrastructure and deployment lifecycle.
+## Architecture
 
-The application is deployed through an Elastic Beanstalk environment and configured to run Django with the required Python dependencies and database settings.
+**Application:** Django + Python + Gunicorn
 
-## 🏗️ Architecture
+**Web Server:** Nginx
 
-```text
-                         Internet
-                            |
-                            v
-                 AWS Elastic Beanstalk
-                       Environment
-                            |
-                            v
-                    Django Application
-                            |
-                            v
-                    PostgreSQL / RDS
-```
+**Database:** Amazon RDS – PostgreSQL
 
-### Application Flow
+**Cloud Platform:** AWS
 
-```text
-Client
-   |
-   v
-Elastic Beanstalk Environment
-   |
-   v
-Django Application
-   |
-   v
-PostgreSQL Database
-```
+**CI/CD:** Jenkins + GitHub Webhooks
 
-## 🛠️ Technologies Used
+**Deployment Targets:** Amazon EC2 and AWS Elastic Beanstalk
 
-### Application
+## Technologies Used
 
-* Python
-* Django
-* PostgreSQL
-* Gunicorn
+- AWS EC2
+- AWS Elastic Beanstalk
+- Amazon RDS – PostgreSQL
+- Amazon S3
+- AWS IAM
+- AWS VPC and Security Groups
+- Python and Django
+- Jenkins
+- Docker
+- Git and GitHub
+- Linux
+- Nginx and Gunicorn
 
-### AWS
+## Implemented Features
 
-* AWS Elastic Beanstalk
-* Amazon EC2
-* Amazon RDS
-* Amazon S3
-* IAM
-* CloudWatch
-* Security Groups
+- Developed a Django-based task management application.
+- Configured PostgreSQL database connectivity using Amazon RDS.
+- Deployed the Django application on EC2 using Gunicorn and Nginx.
+- Configured Jenkins running in a Docker container.
+- Integrated GitHub Webhooks to trigger Jenkins pipelines automatically when code changes are pushed.
+- Implemented automated application deployment from Jenkins to a separate EC2 instance over private network connectivity.
+- Automated dependency installation, database migration, static file collection, and Gunicorn service restart.
+- Configured an AWS Elastic Beanstalk deployment workflow using application versions and S3 source bundles.
+- Added Elastic Beanstalk post-deployment hooks for Django migrations and static file collection.
 
-### Development
+## CI/CD Workflow
 
-* Git
-* GitHub
-* Python Virtual Environment
-* Environment Variables
+1. Developer pushes code to GitHub.
+2. GitHub Webhook triggers Jenkins.
+3. Jenkins checks out the latest source code.
+4. Pipeline performs application checks and prepares the deployment package.
+5. Jenkins deploys the application to the configured AWS deployment target.
+6. Deployment scripts install dependencies, run migrations, collect static files, and restart the application service.
+7. Deployment status is verified.
 
-## ☁️ Elastic Beanstalk Deployment
+## Deployment Approaches
 
-The Django application was deployed using an AWS Elastic Beanstalk environment.
+### 1. Jenkins → EC2
 
-Elastic Beanstalk was used to manage the underlying application infrastructure and deployment process.
+Implemented automated deployment to an EC2 instance using SSH over private VPC connectivity.
 
-The deployment involved:
+### 2. Jenkins → AWS Elastic Beanstalk
 
-* Creating an Elastic Beanstalk application
-* Creating an Elastic Beanstalk environment
-* Selecting the Python platform
-* Configuring application environment variables
-* Deploying the Django application
-* Configuring the application entry point
-* Configuring database connectivity
-* Monitoring application health
-* Troubleshooting deployment and runtime issues
+Implemented application packaging, S3 source bundle upload, application version creation, and environment update automation.
 
-## 🔧 Django Configuration
+The EB deployment workflow is currently undergoing database connectivity and deployment-health validation.
 
-The Django application was configured for deployment on AWS Elastic Beanstalk.
+## Key Learning Outcomes
 
-Important production settings include:
+- AWS infrastructure provisioning and configuration.
+- CI/CD pipeline implementation using Jenkins.
+- GitHub Webhook integration.
+- Linux server administration and service management.
+- AWS IAM permissions and role-based access.
+- VPC networking and security group troubleshooting.
+- Django application deployment and production configuration.
+- Managed deployment using AWS Elastic Beanstalk.
 
-```python
-ALLOWED_HOSTS = [
-    ".elasticbeanstalk.com",
-]
-```
-
-The actual allowed hosts should be configured according to the deployed environment.
-
-Sensitive configuration values such as database credentials are supplied through environment variables rather than being hard-coded into the application.
-
-## 🔐 Environment Variables
-
-The application uses environment variables for configuration.
-
-Example:
-
-```text
-DB_NAME
-DB_USER
-DB_PASSWORD
-DB_HOST
-DB_PORT
-DJANGO_SECRET_KEY
-DEBUG
-```
-
-Sensitive values should not be committed to GitHub.
-
-A `.env.example` file can be used to document the required variables without exposing credentials.
-
-Example:
-
-```text
-DB_NAME=
-DB_USER=
-DB_PASSWORD=
-DB_HOST=
-DB_PORT=5432
-DJANGO_SECRET_KEY=
-DEBUG=False
-```
-
-## 🗄️ PostgreSQL Database
-
-The Django application was configured to use PostgreSQL.
+## Future Enhancements
 
-Database configuration follows the environment-based approach:
+- Complete and validate Elastic Beanstalk deployment.
+- Store application secrets securely using AWS Secrets Manager.
+- Configure static file hosting using Amazon S3.
+- Add automated testing to the Jenkins pipeline.
+- Introduce deployment notifications and monitoring.
+- Improve deployment rollback and release management.
 
-```python
-DATABASES = {
-    "default": {
-        "ENGINE": "django.db.backends.postgresql",
-        "NAME": os.environ.get("DB_NAME"),
-        "USER": os.environ.get("DB_USER"),
-        "PASSWORD": os.environ.get("DB_PASSWORD"),
-        "HOST": os.environ.get("DB_HOST"),
-        "PORT": "5432",
-    }
-}
-```
 
-This allows the application to connect to an external PostgreSQL database such as Amazon RDS without storing credentials in the source code.
-
-## 📦 Dependencies
-
-Application dependencies are maintained in:
-
-```text
-requirements.txt
-```
-
-Example:
-
-```text
-Django
-gunicorn
-psycopg2-binary
-```
-
-The exact versions used by the project should be pinned in the final `requirements.txt`.
-
-For example:
-
-```text
-Django==<version>
-gunicorn==<version>
-psycopg2-binary==<version>
-```
-
-## 📁 Project Structure
-
-```text
-aws-elastic-beanstalk-django-deployment/
-│
-├── manage.py
-├── requirements.txt
-├── .gitignore
-├── .env.example
-├── README.md
-│
-├── config/
-│   ├── __init__.py
-│   ├── settings.py
-│   ├── urls.py
-│   ├── wsgi.py
-│   └── ...
-│
-├── templates/
-│   └── ...
-│
-├── static/
-│   └── ...
-│
-└── ...
-```
-
-If you use Elastic Beanstalk-specific configuration files, they can be placed under:
-
-```text
-.ebextensions/
-```
-
-or:
-
-```text
-.platform/
-```
-
-depending on the deployment configuration used by the application.
-
-## 🩺 Application Health Monitoring
-
-Elastic Beanstalk environment health was used to monitor the application.
-
-The deployment was validated by checking:
-
-* Environment health
-* Application URL
-* Application logs
-* HTTP response status
-* Django application errors
-* Database connectivity
-
-AWS CloudWatch can also be used for application and infrastructure monitoring.
-
-## 🐛 Troubleshooting Experience
-
-During deployment, application and infrastructure issues were investigated.
-
-### Database Migration Issue
-
-The Django application initially encountered a database error:
-
-```text
-relation "auth_user" does not exist
-```
-
-This indicated that the Django database tables had not been created in the PostgreSQL database.
-
-The issue was investigated by validating the database configuration and running Django migrations:
-
-```bash
-python manage.py migrate
-```
-
-This demonstrates an important deployment concept:
-
-```text
-Django Application
-       |
-       v
-PostgreSQL
-       |
-       v
-Django migrations
-       |
-       v
-Application tables
-```
-
-### Database Connectivity
-
-Troubleshooting included validating:
-
-* Database hostname
-* Database port
-* Database credentials
-* Security Group rules
-* PostgreSQL availability
-* Django database configuration
-
-### Application Configuration
-
-Deployment issues were investigated around:
-
-* `ALLOWED_HOSTS`
-* Environment variables
-* Django settings
-* Application startup
-* Static files
-* Database migrations
-* Elastic Beanstalk environment configuration
-
-## 🔒 Security Considerations
-
-The application follows basic cloud security practices:
-
-* Database credentials are not stored in source code.
-* Sensitive configuration is supplied using environment variables.
-* Database access should be restricted through Security Groups.
-* `DEBUG` should be disabled in production.
-* Django secret keys should not be committed to GitHub.
-* Only required network access should be allowed.
-
-## 🎯 What I Learned
-
-Through this project I gained hands-on experience with:
-
-* Deploying Django applications using AWS Elastic Beanstalk
-* Understanding Elastic Beanstalk application and environment concepts
-* Python application deployment on AWS
-* Configuring Django for cloud deployment
-* Environment variable management
-* PostgreSQL/RDS integration
-* Database migrations
-* AWS Security Groups
-* Application health monitoring
-* CloudWatch logs
-* Troubleshooting deployment failures
-* Debugging Django production configuration
-
-## 🔮 Future Improvements
-
-Planned improvements include:
-
-* Add HTTPS using AWS Certificate Manager
-* Configure a custom domain using Route 53
-* Move static files to Amazon S3
-* Add CloudFront for static content delivery
-* Implement CI/CD using GitHub Actions
-* Automate infrastructure using Terraform
-* Containerize the application using Docker
-* Deploy the same application using Amazon ECS
-* Deploy the same application using Amazon EKS
-
-## 📌 Project Goal
-
-The goal of this project is to demonstrate practical experience deploying and troubleshooting a Python Django application using AWS Elastic Beanstalk and integrating it with AWS database, networking, security and monitoring services.
