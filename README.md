@@ -1,97 +1,110 @@
 # django-task-manager-aws-cicd
 Django Task Manager deployed on AWS using Jenkins CI/CD, GitHub Webhooks, EC2, Elastic Beanstalk, RDS PostgreSQL, S3, Docker, and automated deployment scripts.
 
-# Django Task Manager – AWS Cloud Deployment & CI/CD
+# Django Task Manager | AWS Cloud & DevOps Project
 
-A Django-based task management application deployed on AWS, with automated CI/CD using Jenkins and GitHub.
+A Django-based task management application deployed on AWS with automated CI/CD pipelines using Jenkins and GitHub Webhooks.
+
+This project demonstrates practical implementation of AWS cloud infrastructure, application deployment, CI/CD automation, Linux administration, and managed application deployment.
 
 ## Project Overview
 
-This project demonstrates the deployment and automation of a Python Django application using AWS infrastructure and DevOps tools.
+The objective of this project is to build and deploy a Python Django application using AWS services and automate the deployment process through Jenkins.
 
-The application is deployed on Amazon EC2, with an additional Elastic Beanstalk deployment workflow being developed to explore managed application deployment.
+Two deployment approaches are explored:
+
+1. Jenkins → Amazon EC2
+2. Jenkins → AWS Elastic Beanstalk
+
+## Technology Stack
+
+| Category | Technologies |
+|---|---|
+| Programming | Python, Django |
+| Cloud | AWS |
+| Compute | EC2, Elastic Beanstalk |
+| Database | Amazon RDS, PostgreSQL |
+| Storage | Amazon S3 |
+| CI/CD | Jenkins, GitHub Webhooks |
+| Containerization | Docker |
+| Web Server | Nginx |
+| Application Server | Gunicorn |
+| Networking | VPC, Security Groups |
+| Operating System | Linux |
+| Version Control | Git, GitHub |
 
 ## Architecture
 
-**Application:** Django + Python + Gunicorn
+GitHub → GitHub Webhook → Jenkins (Docker) → AWS Deployment Target → Django Application → Amazon RDS PostgreSQL
 
-**Web Server:** Nginx
+## Project Implementation
 
-**Database:** Amazon RDS – PostgreSQL
+### 1. Django Application Deployment on EC2
 
-**Cloud Platform:** AWS
+- Deployed Django application on Amazon EC2.
+- Configured Nginx as a reverse proxy.
+- Configured Gunicorn as the application server.
+- Integrated Amazon RDS PostgreSQL.
+- Configured application services using systemd.
 
-**CI/CD:** Jenkins + GitHub Webhooks
+### 2. Jenkins CI/CD Automation
 
-**Deployment Targets:** Amazon EC2 and AWS Elastic Beanstalk
+- Configured Jenkins inside a Docker container.
+- Integrated GitHub Webhooks for automatic pipeline triggering.
+- Implemented Jenkins Pipeline for application deployment.
+- Configured secure SSH connectivity between Jenkins and the EC2 deployment instance using private VPC networking.
+- Automated dependency installation, database migrations, static file collection, and service restart.
 
-## Technologies Used
+### 3. AWS Elastic Beanstalk Deployment
 
-- AWS EC2
-- AWS Elastic Beanstalk
-- Amazon RDS – PostgreSQL
-- Amazon S3
-- AWS IAM
-- AWS VPC and Security Groups
-- Python and Django
-- Jenkins
-- Docker
-- Git and GitHub
-- Linux
-- Nginx and Gunicorn
+- Created an Elastic Beanstalk Python application environment.
+- Automated application packaging and S3 source bundle upload.
+- Implemented application version creation and environment update through AWS CLI.
+- Configured post-deployment hooks for Django migrations and static file collection.
+- Working on database connectivity, deployment consistency, and environment health validation.
 
-## Implemented Features
+## Key DevOps Concepts Practiced
 
-- Developed a Django-based task management application.
-- Configured PostgreSQL database connectivity using Amazon RDS.
-- Deployed the Django application on EC2 using Gunicorn and Nginx.
-- Configured Jenkins running in a Docker container.
-- Integrated GitHub Webhooks to trigger Jenkins pipelines automatically when code changes are pushed.
-- Implemented automated application deployment from Jenkins to a separate EC2 instance over private network connectivity.
-- Automated dependency installation, database migration, static file collection, and Gunicorn service restart.
-- Configured an AWS Elastic Beanstalk deployment workflow using application versions and S3 source bundles.
-- Added Elastic Beanstalk post-deployment hooks for Django migrations and static file collection.
+- CI/CD pipeline implementation
+- GitHub Webhook integration
+- AWS IAM roles and permissions
+- VPC networking and Security Groups
+- EC2 application deployment
+- Elastic Beanstalk application version management
+- Docker-based Jenkins setup
+- Linux service management
+- Database connectivity troubleshooting
+- Application deployment automation
 
-## CI/CD Workflow
+## Repository Structure
 
-1. Developer pushes code to GitHub.
-2. GitHub Webhook triggers Jenkins.
-3. Jenkins checks out the latest source code.
-4. Pipeline performs application checks and prepares the deployment package.
-5. Jenkins deploys the application to the configured AWS deployment target.
-6. Deployment scripts install dependencies, run migrations, collect static files, and restart the application service.
-7. Deployment status is verified.
-
-## Deployment Approaches
-
-### 1. Jenkins → EC2
-
-Implemented automated deployment to an EC2 instance using SSH over private VPC connectivity.
-
-### 2. Jenkins → AWS Elastic Beanstalk
-
-Implemented application packaging, S3 source bundle upload, application version creation, and environment update automation.
-
-The EB deployment workflow is currently undergoing database connectivity and deployment-health validation.
-
-## Key Learning Outcomes
-
-- AWS infrastructure provisioning and configuration.
-- CI/CD pipeline implementation using Jenkins.
-- GitHub Webhook integration.
-- Linux server administration and service management.
-- AWS IAM permissions and role-based access.
-- VPC networking and security group troubleshooting.
-- Django application deployment and production configuration.
-- Managed deployment using AWS Elastic Beanstalk.
+```text
+django-task-manager/
+├── README.md
+├── docs/
+└── django-task-manager/
+    ├── config/
+    ├── tasks/
+    ├── templates/
+    ├── static/
+    ├── .ebextensions/
+    ├── .platform/
+    ├── Jenkinsfile
+    ├── Procfile
+    ├── manage.py
+    └── requirements.txt
+```
 
 ## Future Enhancements
 
-- Complete and validate Elastic Beanstalk deployment.
-- Store application secrets securely using AWS Secrets Manager.
-- Configure static file hosting using Amazon S3.
-- Add automated testing to the Jenkins pipeline.
-- Introduce deployment notifications and monitoring.
-- Improve deployment rollback and release management.
+- Complete Elastic Beanstalk deployment validation.
+- Integrate AWS Secrets Manager for application secrets.
+- Configure S3 for static file hosting.
+- Add automated tests to the Jenkins pipeline.
+- Implement deployment notifications and monitoring.
+- Improve rollback and release management.
 
+## Learning Outcomes
+
+Hands-on experience in deploying Python applications on AWS, automating deployments using Jenkins, managing cloud infrastructure, troubleshooting networking and IAM issues, and working with AWS managed application services.
 
