@@ -7,7 +7,7 @@ pipeline {
         EB_APPLICATION = 'django-task-manager'
         EB_ENVIRONMENT = 'django-task-manager-prod'
 
-        S3_BUCKET = 'elasticbeanstalk-ap-south-2-812107987930'
+        S3_BUCKET = '<S3 Bucket Name>'
 
         VERSION_LABEL = "django-task-manager-${BUILD_NUMBER}"
         ZIP_FILE = 'django-task-manager.zip'
